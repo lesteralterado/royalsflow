@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royalsflow | AI YouTube Ad Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #050505; color: white; overflow-x: hidden; }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+        .royal-gradient { background: linear-gradient(90deg, #D4AF37 0%, #F9E076 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .btn-royal { background: linear-gradient(90deg, #D4AF37 0%, #B8860B 100%); transition: transform 0.3s ease; }
+        .btn-royal:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
+        #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        .glass-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(212, 175, 55, 0.1); }
+        .entrance-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 100; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+
+    <div class="entrance-overlay" id="loader">
+        <h1 class="text-5xl font-bold royal-gradient" id="loader-text">ROYALSFLOW</h1>
+    </div>
+
+    <div id="canvas-container">
+        <canvas id="particleCanvas"></canvas>
+    </div>
+
+    <nav class="p-6 flex justify-between items-center relative z-10 max-w-7xl mx-auto">
+        <div class="text-2xl font-bold tracking-tighter">ROYALS<span class="text-[#D4AF37]">FLOW</span></div>
+        <div class="hidden md:flex gap-8 text-sm uppercase tracking-widest opacity-70">
+            <a href="#features" class="hover:text-[#D4AF37] transition">Features</a>
+            <a href="#roi" class="hover:text-[#D4AF37] transition">ROI Calc</a>
+            <a href="#faq" class="hover:text-[#D4AF37] transition">FAQ</a>
+        </div>
+        <button class="btn-royal px-6 py-2 rounded-full text-black font-bold text-sm">GET ACCESS</button>
+    </nav>
+
+    <section class="relative z-10 pt-20 pb-32 px-6 text-center max-w-5xl mx-auto">
+        <h1 class="text-5xl md:text-8xl font-bold mb-6 leading-tight">
+            Turn Competitors' Ads Into <br><span class="royal-gradient">Your Next Big Win</span>
+        </h1>
+        <p class="text-lg md:text-xl opacity-60 mb-10 max-w-2xl mx-auto leading-relaxed">
+            Stop guessing which creatives work. Royalsflow deconstructs top-performing YouTube ads into data-backed hooks and scripts for your brand.
+        </p>
+        <div class="flex flex-col md:flex-row justify-center gap-4">
+            <button class="btn-royal px-10 py-4 rounded-xl text-black font-heavy text-lg">Start 14-Day Free Trial</button>
+            <button class="px-10 py-4 rounded-xl border border-white/20 hover:bg-white/5 transition">Watch Demo</button>
+        </div>
+    </section>
+
+    <section id="roi" class="relative z-10 py-24 px-6">
+        <div class="max-w-4xl mx-auto glass-card p-10 rounded-3xl">
+            <h2 class="text-3xl font-bold mb-8 text-center">Calculate Your Ad Waste <span class="text-[#D4AF37]">Savings</span></h2>
+            <div class="space-y-12">
+                <div>
+                    <label class="block mb-4 opacity-70">Monthly Ad Spend: <span class="text-[#D4AF37] font-bold" id="spendVal">$10,000</span></label>
+                    <input type="range" id="spendRange" min="1000" max="100000" step="1000" value="10000" class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-[#D4AF37]">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-center">
+                    <div class="p-6 border border-white/5 rounded-2xl bg-white/5">
+                        <p class="text-sm opacity-50 mb-2">Estimated ROAS Increase</p>
+                        <p class="text-4xl font-bold text-green-400" id="roasResult">+22%</p>
+                    </div>
+                    <div class="p-6 border border-white/5 rounded-2xl bg-white/5">
+                        <p class="text-sm opacity-50 mb-2">Monthly Hours Saved</p>
+                        <p class="text-4xl font-bold royal-gradient" id="hoursResult">45 hrs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="relative z-10 py-32 text-center border-t border-white/5">
+        <h2 class="text-4xl md:text-6xl font-bold mb-8">Ready to dominate the feed?</h2>
+        <button class="btn-royal px-12 py-5 rounded-2xl text-black font-bold text-xl mb-4">Get Started for Free</button>
+        <p class="opacity-40 text-sm">No credit card required. Cancel anytime.</p>
+    </footer>
+
+    <script>
+        // GSAP Entrance
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+            tl.to("#loader-text", { duration: 1.5, opacity: 1, scale: 1.2, ease: "power4.out" })
+              .to("#loader", { duration: 1, yPercent: -100, ease: "expo.inOut" })
+              .from("nav, section", { duration: 1, opacity: 0, y: 50, stagger: 0.2, ease: "power4.out" }, "-=0.5");
+        });
+
+        // ROI Logic
+        const range = document.getElementById('spendRange');
+        const spendVal = document.getElementById('spendVal');
+        const roasRes = document.getElementById('roasResult');
+        const hoursRes = document.getElementById('hoursResult');
+
+        range.addEventListener('input', (e) => {
+            const val = e.target.value;
+            spendVal.innerText = `$${Number(val).toLocaleString()}`;
+            // Simple logic for demo
+            roasRes.innerText = `+${Math.floor(val / 500 + 15)}%`;
+            hoursRes.innerText = `${Math.floor(val / 1000 + 35)} hrs`;
+        });
+
+        // Canvas Particles (Gold Dust)
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.alpha = Math.random();
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+            }
+            draw() {
+                ctx.fillStyle = `rgba(212, 175, 55, ${this.alpha})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 100; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>

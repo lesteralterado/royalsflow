@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royalsflow - AI YouTube Ad Analyzer for B2B Brands</title>
+    <meta name="description" content="Turn YouTube Ads Into Your Biggest Competitive Advantage. Royalsflow uses AI to analyze competitor ads and generates actionable brand ideas.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            900: '#0a0a1a',
+                            800: '#12122a',
+                            700: '#1e1e3f',
+                        },
+                        blue: {
+                            500: '#3b82f6',
+                            400: '#60a5fa',
+                        },
+                        gold: {
+                            500: '#f59e0b',
+                            400: '#fbbf24',
+                        }
+                    },
+                    fontFamily: {
+                        'space': ['Space Grotesk', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a1a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Gold Glow */
+        .gold-glow {
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.3);
+        }
+        
+        /* Blue Glow */
+        .blue-glow {
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Preloader */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a1a;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #preloader.hidden {
+            transform: translateY(-100%);
+            transition: transform 1s ease-in-out;
+        }
+        
+        .preloader-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 0 30px rgba(59, 130, 246, 0.5), 0 0 60px rgba(245, 158, 11, 0.3);
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        
+        /* Canvas */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        /* Section Styles */
+        .section-padding {
+            padding: 6rem 1.5rem;
+        }
+        
+        @media (min-width: 768px) {
+            .section-padding {
+                padding: 8rem 2rem;
+            }
+        }
+        
+        /* Button Styles */
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #0a0a1a;
+            font-weight: 600;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #3b82f6;
+            color: #3b82f6;
+            font-weight: 600;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .btn-secondary:hover {
+            background: #3b82f6;
+            color: #0a0a1a;
+        }
+        
+        /* Video Placeholder */
+        .video-placeholder {
+            background: linear-gradient(135deg, #1e1e3f 0%, #0a0a1a 100%);
+            border: 2px dashed #3b82f6;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .video-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+        }
+        
+        /* Micro Video Placeholder */
+        .micro-video {
+            background: linear-gradient(135deg, #1e1e3f 0%, #0a0a1a 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 0.75rem;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Logo Bar */
+        .logo-bar {
+            opacity: 0.5;
+            filter: grayscale(100%);
+            transition: all 0.3s ease;
+        }
+        
+        .logo-bar:hover {
+            opacity: 1;
+            filter: grayscale(0%);
+        }
+        
+        /* FAQ Accordion */
+        .faq-item {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .faq-question {
+            cursor: pointer;
+            padding: 1.5rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: color 0.3s ease;
+        }
+        
+        .faq-question:hover {
+            color: #3b82f6;
+        }
+        
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+        
+        .faq-answer.open {
+            max-height: 200px;
+            padding-bottom: 1.5rem;
+        }
+        
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a1a;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+        
+        /* ROI Calculator */
+        .roi-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, #3b82f6, #f59e0b);
+            outline: none;
+        }
+        
+        .roi-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        
+        .roi-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        
+        /* Animations */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0a0a1a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f59e0b;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <!-- Canvas Background -->
+    <canvas id="canvas-bg"></canvas>
+    
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="preloader-logo">ROYALSFLOW</div>
+    </div>
+    
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#hero" class="text-2xl font-space font-semibold" onclick="closeMobileMenu()">Home</a>
+        <a href="#features" class="text-2xl font-space font-semibold" onclick="closeMobileMenu()">Features</a>
+        <a href="#use-cases" class="text-2xl font-space font-semibold" onclick="closeMobileMenu()">Use Cases</a>
+        <a href="#faq" class="text-2xl font-space font-semibold" onclick="closeMobileMenu()">FAQ</a>
+        <button class="btn-primary" onclick="closeMobileMenu()">Start Free</button>
+    </div>
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-navy-900/80 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="#" class="font-space text-xl font-bold gradient-text">ROYALSFLOW</a>
+                
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#features" class="text-gray-300 hover:text-white transition-colors">Features</a>
+                    <a href="#use-cases" class="text-gray-300 hover:text-white transition-colors">Use Cases</a>
+                    <a href="#faq" class="text-gray-300 hover:text-white transition-colors">FAQ</a>
+                    <button class="btn-primary text-sm py-2 px-4">Start Free</button>
+                </div>
+                
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SECTION 1: HERO -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center pt-16">
+        <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="fade-in-up text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-space font-bold leading-tight mb-6">
+                <span class="gradient-text">Turn YouTube Ads</span><br>
+                Into Your Biggest<br>
+                <span class="text-white">Competitive Advantage</span>
+            </h1>
+            
+            <p class="fade-in-up text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto mb-10 mt-8">
+                Royalsflow uses AI to analyze thousands of YouTube ads and generates actionable brand ideas in minutes—so you can stop guessing and start outranking your competition.
+            </p>
+            
+            <div class="fade-in-up flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <button class="btn-primary text-lg px-8 py-4">
+                    Start Free Analysis
+                </button>
+                <button class="btn-secondary text-lg px-8 py-4">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="play" class="w-5 h-5"></i>
+                        See How It Works
+                    </span>
+                </button>
+            </div>
+            
+            <!-- Hero Stats -->
+            <div class="fade-in-up mt-16 grid grid-cols-3 gap-8 max-w-lg mx-auto">
+                <div>
+                    <div class="text-2xl sm:text-3xl font-space font-bold gradient-text">2.5K+</div>
+                    <div class="text-sm text-gray-500">Active Users</div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-space font-bold gradient-text">50K+</div>
+                    <div class="text-sm text-gray-500">Ads Analyzed</div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-space font-bold gradient-text">12K+</div>
+                    <div class="text-sm text-gray-500">Ideas Generated</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+            <i data-lucide="chevron-down" class="w-6 h-6 text-gray-500"></i>
+        </div>
+    </section>
+
+    <!-- SECTION 2: QUICK WIN VIDEO -->
+    <section id="video-section" class="section-padding relative">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl sm:text-4xl font-space font-bold mb-4">See Royalsflow in Action</h2>
+                <p class="text-gray-400 max-w-xl mx-auto">Watch how AI transforms chaotic ad research into actionable insights in under 90 seconds.</p>
+            </div>
+            
+            <!-- VIDEO PLACEHOLDER -->
+            <div class="video-placeholder">
+                <div class="text-center relative z-10">
+                    <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-blue-500/20 flex items-center justify-center">
+                        <i data-lucide="play" class="w-10 h-10 text-blue-500"></i>
+                    </div>
+                    <p class="text-gray-400 font-medium">[VIDEO PLACEHOLDER: A 60-90 second fast-paced motion graphic showing: Screen transitions from chaotic spreadsheet thinking to clean Royalsflow interface → Quick scan of YouTube ad thumbnails → AI processing animation (data flowing into brain icon) → Results dashboard appearing with "47 Ad Insights" and "12 Brand Ideas" → End with Royalsflow logo and tagline: "Know What Works. Do What Wins."]</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: SOCIAL PROOF -->
+    <section id="social-proof" class="section-padding bg-navy-800/50">
+        <div class="max-w-6xl mx-auto px-4">
+            <p class="text-center text-gray-500 mb-8 font-medium">Trusted by 2,500+ Growth Teams at Forward-Thinking Brands</p>
+            
+            <div class="flex flex-wrap justify-center items-center gap-8 sm:gap-16">
+                <!-- Placeholder Logos - Replace with actual client logos -->
+                <div class="logo-bar text-2xl font-space font-bold text-white">ACME Corp</div>
+                <div class="logo-bar text-2xl font-space font-bold text-white">TechStart</div>
+                <div class="logo-bar text-2xl font-space font-bold text-white">GrowthLab</div>
+                <div class="logo-bar text-2xl font-space font-bold text-white">Brandify</div>
+                <div class="logo-bar text-2xl font-space font-bold text-white">AdScale</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: PROBLEM/SOLUTION -->
+    <section id="problem-solution" class="section-padding">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="grid md:grid-cols-2 gap-12">
+                <!-- The Old Way -->
+                <div class="fade-in-up">
+                    <div class="inline-flex items-center gap-2 mb-4 px-3 py-1 bg-red-500/10 border border-red-500/30 rounded-full">
+                        <i data-lucide="x" class="w-4 h-4 text-red-500"></i>
+                        <span class="text-red-400 text-sm font-medium">The Old Way</span>
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-space font-bold mb-4 text-white">Guesswork on Repeat</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        You spend hours manually watching competitor ads, taking notes in scattered spreadsheets, and hoping inspiration strikes. By the time you have insights, your competitors have already launched three new campaigns.
+                    </p>
+                </div>
+                
+                <!-- The New Way -->
+                <div class="fade-in-up">
+                    <div class="inline-flex items-center gap-2 mb-4 px-3 py-1 bg-green-500/10 border border-green-500/30 rounded-full">
+                        <i data-lucide="check" class="w-4 h-4 text-green-500"></i>
+                        <span class="text-green-400 text-sm font-medium">The New Way</span>
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-space font-bold mb-4 gradient-text">AI-Powered Intelligence</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        Royalsflow scans, analyzes, and structures every piece of competitive intelligence—so you get actionable brand ideas in minutes, not weeks.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: CORE BENEFITS -->
+    <section id="features" class="section-padding bg-navy-800/30">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-3xl sm:text-4xl font-space font-bold text-center mb-16">
+                Everything You Need to <span class="gradient-text">Outsmart</span> the Competition
+            </h2>
+            
+            <!-- Block 1 -->
+            <div class="grid lg:grid-cols-2 gap-12 items-center mb-20">
+                <div class="order-2 lg:order-1">
+                    <div class="inline-flex items-center gap-2 mb-3 px-3 py-1 bg-blue-500/10 border border-blue-500/30 rounded-full">
+                        <i data-lucide="zap" class="w-4 h-4 text-blue-500"></i>
+                        <span class="text-blue-400 text-sm font-medium">Primary Benefit</span>
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-space font-bold mb-4">Instant Competitive Intelligence</h3>
+                    <p class="text-gray-400 leading-relaxed mb-6">
+                        Upload a competitor's YouTube channel or paste ad URLs. Our AI scans every frame, transcript, and CTA—then delivers a structured breakdown of what's working, who's watching, and why it converts.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-gray-300">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+                            <span>Analyze any YouTube channel in seconds</span>
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-300">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+                            <span>Get structured insights, not raw data</span>
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-300">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+                            <span>Know exactly why ads convert</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="order-1 lg:order-2">
+                    <!-- MICRO-VIDEO PLACEHOLDER 1 -->
+                    <div class="micro-video">
+                        <div class="text-center p-4">
+                            <i data-lucide="scan" class="w-12 h-12 text-blue-500 mx-auto mb-2"></i>
+                            <p class="text-xs text-gray-500">[UI VIDEO: Cursor hovers over "Analyze" button → Click triggers scanning animation → Progress ring fills 0-100% → Dashboard populates with 3 sections: "Top Performing Ads", "Messaging Themes", "Visual Hooks" → Numbers animate in]</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Block 2 -->
+            <div class="grid lg:grid-cols-2 gap-12 items-center mb-20">
+                <div>
+                    <div class="inline-flex items-center gap-2 mb-3 px-3 py-1 bg-gold-500/10 border border-gold-500/30 rounded-full">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-gold-500"></i>
+                        <span class="text-gold-400 text-sm font-medium">Secondary Benefit</span>
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-space font-bold mb-4">AI-Generated Brand Ideas on Demand</h3>
+                    <p class="text-gray-400 leading-relaxed mb-6">
+                        Don't just analyze—create. Our AI generates original hook ideas, script outlines, and visual concepts based on what's already winning in your niche. Export to your team or send directly to your creative agency.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-gray-300">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+                            <span>Generate dozens of ideas in seconds</span>
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-300">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+                            <span>Based on real winning ad patterns</span>
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-300">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+                            <span>Export to Slack, Notion, or email</span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <!-- MICRO-VIDEO PLACEHOLDER 2 -->
+                    <div class="micro-video">
+                        <div class="text-center p-4">
+                            <i data-lucide="lightbulb" class="w-12 h-12 text-gold-500 mx-auto mb-2"></i>
+                            <p class="text-xs text-gray-500">[UI VIDEO: User clicks "Generate Ideas" → AI typing animation plays for 3 seconds → Cards flip in one-by-one showing: "Hook #1: [Bold Claim]", "Script Outline: Problem-Agitation-Solution", "Visual Concept: Before/After Split Screen" → "Copy to Clipboard" button pulses]</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Block 3 -->
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="order-2 lg:order-1">
+                    <div class="inline-flex items-center gap-2 mb-3 px-3 py-1 bg-purple-500/10 border border-purple-500/30 rounded-full">
+                        <i data-lucide="trending-up" class="w-4 h-4 text-purple-500"></i>
+                        <span class="text-purple-400 text-sm font-medium">Tertiary Benefit</span>
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-space font-bold mb-4">Track Trends Before They Peak</h3>
+                    <p class="text-gray-400 leading-relaxed mb-6">
+                        Set up alerts for new ads from competitors. Our system monitors 50,000+ channels and notifies you the moment a brand launches a new campaign—so you can respond faster than ever.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-gray-300">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+                            <span>Real-time competitor monitoring</span>
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-300">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+                            <span>Instant notifications via Slack or email</span>
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-300">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+                            <span>Be the first to know, first to react</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="order-1 lg:order-2">
+                    <!-- MICRO-VIDEO PLACEHOLDER 3 -->
+                    <div class="micro-video">
+                        <div class="text-center p-4">
+                            <i data-lucide="bell" class="w-12 h-12 text-purple-500 mx-auto mb-2"></i>
+                            <p class="text-xs text-gray-500">[UI VIDEO: Split screen - left shows YouTube upload, right shows Royalsflow notification bell → Bell rings and glows gold → Notification slides in: "Nike just launched new ad: 'Dream Crazy 2'" → User clicks → Full breakdown loads instantly]</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROI Calculator Section -->
+    <section id="roi-calculator" class="section-padding bg-navy-800/50">
+        <div class="max-w-4xl mx-auto px-4">
+            <h2 class="text-3xl sm:text-4xl font-space font-bold text-center mb-4">
+                Calculate Your <span class="gradient-text">ROI</span>
+            </h2>
+            <p class="text-gray-400 text-center mb-12">See how much time and value Royalsflow can generate for your team.</p>
+            
+            <div class="bg-navy-700/50 rounded-2xl p-8 border border-white/10">
+                <div class="mb-8">
+                    <label class="block text-gray-400 mb-2 font-medium">Monthly Ad Budget</label>
+                    <div class="flex items-center gap-4 mb-2">
+                        <span class="text-2xl font-space font-bold text-white">$1,000</span>
+                        <input type="range" min="1000" max="100000" value="10000" step="1000" class="roi-slider flex-1" id="budgetSlider">
+                        <span class="text-2xl font-space font-bold text-white">$100,000</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-3xl font-space font-bold gradient-text" id="budgetDisplay">$10,000</span>
+                    </div>
+                </div>
+                
+                <div class="grid sm:grid-cols-2 gap-8">
+                    <div class="bg-navy-900/50 rounded-xl p-6 text-center">
+                        <div class="text-gray-400 mb-2">Hours Saved Per Month</div>
+                        <div class="text-4xl font-space font-bold text-blue-500" id="hoursSaved">20</div>
+                        <div class="text-sm text-gray-500 mt-2">Based on 2hrs saved per analysis</div>
+                    </div>
+                    <div class="bg-navy-900/50 rounded-xl p-6 text-center">
+                        <div class="text-gray-400 mb-2">Ideas Generated</div>
+                        <div class="text-4xl font-space font-bold text-gold-500" id="ideasGenerated">2</div>
+                        <div class="text-sm text-gray-500 mt-2">Actionable concepts per month</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: USE CASES -->
+    <section id="use-cases" class="section-padding">
+        <div class="max-w-5xl mx-auto px-4">
+            <h2 class="text-3xl sm:text-4xl font-space font-bold text-center mb-4">
+                Built Specifically For <span class="gradient-text">Growth Teams</span>
+            </h2>
+            <p class="text-gray-400 text-center mb-16 max-w-xl mx-auto">Whether you're an agency, in-house team, or startup—we help you move faster.</p>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Use Case 1 -->
+                <div class="bg-navy-800/50 rounded-2xl p-8 border border-white/5 hover:border-blue-500/30 transition-all">
+                    <div class="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center mb-4">
+                        <i data-lucide="users" class="w-6 h-6 text-blue-500"></i>
+                    </div>
+                    <h3 class="text-xl font-space font-bold mb-3">Marketing Agencies</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Scale your creative output. Generate dozens of ad concepts for client pitches in the time it used to take to research one.
+                    </p>
+                </div>
+                
+                <!-- Use Case 2 -->
+                <div class="bg-navy-800/50 rounded-2xl p-8 border border-white/5 hover:border-gold-500/30 transition-all">
+                    <div class="w-12 h-12 bg-gold-500/10 rounded-xl flex items-center justify-center mb-4">
+                        <i data-lucide="crown" class="w-6 h-6 text-gold-500"></i>
+                    </div>
+                    <h3 class="text-xl font-space font-bold mb-3">Brand Managers</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Stay ahead of the market. Monitor competitors and get AI-generated ideas before your next quarterly campaign.
+                    </p>
+                </div>
+                
+                <!-- Use Case 3 -->
+                <div class="bg-navy-800/50 rounded-2xl p-8 border border-white/5 hover:border-purple-500/30 transition-all">
+                    <div class="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center mb-4">
+                        <i data-lucide="rocket" class="w-6 h-6 text-purple-500"></i>
+                    </div>
+                    <h3 class="text-xl font-space font-bold mb-3">Growth Teams</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Move fast. Get real-time insights and fresh angles for A/B testing without manual research slowing you down.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: INTEGRATIONS -->
+    <section id="integrations" class="section-padding bg-navy-800/30">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h2 class="text-3xl sm:text-4xl font-space font-bold mb-4">
+                Plays Nice With <span class="gradient-text">Your Stack</span>
+            </h2>
+            <p class="text-gray-400 mb-12 max-w-xl mx-auto">
+                Royalsflow integrates directly with the tools you already use—no setup required, just connect and analyze.
+            </p>
+            
+            <div class="flex flex-wrap justify-center gap-6">
+                <div class="bg-navy-700/50 px-6 py-4 rounded-xl border border-white/10 flex items-center gap-3 hover:border-blue-500/30 transition-all">
+                    <i data-lucide="table" class="w-6 h-6 text-green-500"></i>
+                    <span class="font-medium">Google Sheets</span>
+                </div>
+                <div class="bg-navy-700/50 px-6 py-4 rounded-xl border border-white/10 flex items-center gap-3 hover:border-blue-500/30 transition-all">
+                    <i data-lucide="message-square" class="w-6 h-6 text-purple-500"></i>
+                    <span class="font-medium">Slack</span>
+                </div>
+                <div class="bg-navy-700/50 px-6 py-4 rounded-xl border border-white/10 flex items-center gap-3 hover:border-blue-500/30 transition-all">
+                    <i data-lucide="pen-tool" class="w-6 h-6 text-gold-500"></i>
+                    <span class="font-medium">Figma</span>
+                </div>
+                <div class="bg-navy-700/50 px-6 py-4 rounded-xl border border-white/10 flex items-center gap-3 hover:border-blue-500/30 transition-all">
+                    <i data-lucide="file-text" class="w-6 h-6 text-blue-500"></i>
+                    <span class="font-medium">Notion</span>
+                </div>
+                <div class="bg-navy-700/50 px-6 py-4 rounded-xl border border-white/10 flex items-center gap-3 hover:border-blue-500/30 transition-all">
+                    <i data-lucide="zap" class="w-6 h-6 text-orange-500"></i>
+                    <span class="font-medium">Zapier</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: FAQ -->
+    <section id="faq" class="section-padding">
+        <div class="max-w-3xl mx-auto px-4">
+            <h2 class="text-3xl sm:text-4xl font-space font-bold text-center mb-12">
+                Frequently Asked <span class="gradient-text">Questions</span>
+            </h2>
+            
+            <div class="space-y-0">
+                <!-- FAQ 1 -->
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span class="font-medium">How long does it take to get results?</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5"></i>
+                    </div>
+                    <div class="faq-answer text-gray-400">
+                        <p>Most analyses complete in under 2 minutes. Paste a URL or channel link, and you'll have full insights before your coffee gets cold.</p>
+                    </div>
+                </div>
+                
+                <!-- FAQ 2 -->
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span class="font-medium">Is my data secure?</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5"></i>
+                    </div>
+                    <div class="faq-answer text-gray-400">
+                        <p>Absolutely. We use enterprise-grade encryption and never share your data. Your competitive research stays 100% private.</p>
+                    </div>
+                </div>
+                
+                <!-- FAQ 3 -->
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span class="font-medium">Do I need technical skills?</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5"></i>
+                    </div>
+                    <div class="faq-answer text-gray-400">
+                        <p>Zero. If you can browse YouTube, you can use Royalsflow. No coding, no setup—just paste and analyze.</p>
+                    </div>
+                </div>
+                
+                <!-- FAQ 4 -->
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span class="font-medium">What's the pricing?</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5"></i>
+                    </div>
+                    <div class="faq-answer text-gray-400">
+                        <p>We offer a free tier to get started. Paid plans start at $49/month with no commitments. Cancel anytime.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 9: FINAL CTA -->
+    <section id="final-cta" class="section-padding bg-gradient-to-b from-transparent via-navy-800/50 to-navy-900">
+        <div class="max-w-3xl mx-auto px-4 text-center">
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-space font-bold mb-6">
+                Ready to Outsmart Your <span class="gradient-text">Competition?</span>
+            </h2>
+            <p class="text-gray-400 text-lg mb-10 max-w-xl mx-auto">
+                Join 2,500+ growth teams who are already using AI to stay ahead. Start your free analysis today.
+            </p>
+            
+            <button class="btn-primary text-xl px-10 py-5 gold-glow">
+                Start Free Analysis
+            </button>
+            
+            <p class="text-gray-500 text-sm mt-6">
+                <i data-lucide="shield" class="w-4 h-4 inline mr-1"></i>
+                No credit card required. Free tier includes 5 analyses per month.
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-12">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-2">
+                    <span class="font-space text-xl font-bold gradient-text">ROYALSFLOW</span>
+                </div>
+                
+                <div class="flex gap-6 text-gray-500 text-sm">
+                    <a href="#" class="hover:text-white transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms</a>
+                    <a href="#" class="hover:text-white transition-colors">Contact</a>
+                </div>
+                
+                <div class="text-gray-500 text-sm">
+                    © 2026 Royalsflow. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GSAP Animations & Scripts -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+        
+        // Preloader Animation
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            const logo = document.querySelector('.preloader-logo');
+            
+            gsap.to(logo, {
+                opacity: 1,
+                scale: 1,
+                duration: 1,
+                ease: 'power2.out',
+                onComplete: () => {
+                    setTimeout(() => {
+                        preloader.classList.add('hidden');
+                        initHeroAnimations();
+                    }, 500);
+                }
+            });
+        });
+        
+        // Hero Animations
+        function initHeroAnimations() {
+            gsap.to('.fade-in-up', {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                stagger: 0.2,
+                ease: 'power2.out'
+            });
+        }
+        
+        // Canvas Particle System
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        
+        let particles = [];
+        const particleCount = 80;
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        function createParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2 + 1,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    color: Math.random() > 0.5 ? '#3b82f6' : '#f59e0b',
+                    alpha: Math.random() * 0.5 + 0.2
+                });
+            }
+        }
+        
+        function drawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw connections
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 150) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(59, 130, 246, ${0.1 * (1 - distance / 150)})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            // Draw particles
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.alpha;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                
+                // Update position
+                p.x += p.vx;
+                p.y += p.vy;
+                
+                // Wrap around
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+            });
+            
+            requestAnimationFrame(drawParticles);
+        }
+        
+        resizeCanvas();
+        createParticles();
+        drawParticles();
+        
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            createParticles();
+        });
+        
+        // Scroll Animations
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // Animate sections on scroll
+        document.querySelectorAll('section').forEach(section => {
+            gsap.fromTo(section.children, 
+                { opacity: 0, y: 30 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    stagger: 0.1,
+                    scrollTrigger: {
+                        trigger: section,
+                        start: 'top 80%',
+                        toggleActions: 'play none none reverse'
+                    }
+                }
+            );
+        });
+        
+        // ROI Calculator
+        const budgetSlider = document.getElementById('budgetSlider');
+        const budgetDisplay = document.getElementById('budgetDisplay');
+        const hoursSavedEl = document.getElementById('hoursSaved');
+        const ideasGeneratedEl = document.getElementById('ideasGenerated');
+        
+        let currentBudget = 10000;
+        let targetBudget = 10000;
+        let currentHours = 20;
+        let targetHours = 20;
+        let currentIdeas = 2;
+        let targetIdeas = 2;
+        
+        function updateCalculator() {
+            targetBudget = parseInt(budgetSlider.value);
+            targetHours = Math.round(targetBudget / 1000 * 2);
+            targetIdeas = Math.round(targetBudget / 5000);
+        }
+        
+        function animateNumbers() {
+            // Budget animation
+            if (currentBudget !== targetBudget) {
+                currentBudget += (targetBudget - currentBudget) * 0.1;
+                budgetDisplay.textContent = '$' + Math.round(currentBudget).toLocaleString();
+            }
+            
+            // Hours animation
+            if (currentHours !== targetHours) {
+                currentHours += (targetHours - currentHours) * 0.1;
+                hoursSavedEl.textContent = Math.round(currentHours);
+            }
+            
+            // Ideas animation
+            if (currentIdeas !== targetIdeas) {
+                currentIdeas += (targetIdeas - currentIdeas) * 0.1;
+                ideasGeneratedEl.textContent = Math.round(currentIdeas);
+            }
+            
+            requestAnimationFrame(animateNumbers);
+        }
+        
+        budgetSlider.addEventListener('input', updateCalculator);
+        animateNumbers();
+        
+        // FAQ Toggle
+        function toggleFAQ(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('i');
+            
+            answer.classList.toggle('open');
+            icon.style.transform = answer.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0)';
+        }
+        
+        // Mobile Menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('open');
+        }
+        
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.remove('open');
+        }
+    </script>
+</body>
+</html>
